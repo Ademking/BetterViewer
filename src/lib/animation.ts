@@ -53,27 +53,65 @@ interface FrameSource {
   close(): void;
 }
 
-/** The opened file itself. */
-function decoderSource(decoder: ImageDecoder, count: number, width: number, height: number): FrameSource {
+/** The opened file itself: `decoder` reads it, `open` makes another decoder for it. */
+function decoderSource(
+  decoder: ImageDecoder,
+  open: () => Promise<ImageDecoder>,
+  count: number,
+  width: number,
+  height: number
+): FrameSource {
+  let closed = false;
+  // One frame at a time, so the decoder is never replaced while it is decoding another.
+  let queue: Promise<unknown> = Promise.resolve();
+  const decode = async (i: number) => {
+    const { image } = await decoder.decode({ frameIndex: i });
+    if (image.displayWidth > 0) return image;
+    // Firefox before 157 (so ESR 140 and 153 too) hands out the same
+    // VideoFrame every time a frame is asked for, so one that was closed after
+    // use comes back closed (0 px wide). A new decoder has all of them again.
+    const fresh = await open();
+    if (closed) {
+      fresh.close();
+      throw closedError();
+    }
+    decoder.close();
+    decoder = fresh;
+    return (await decoder.decode({ frameIndex: i })).image;
+  };
+  const take = (i: number) => {
+    const job = queue.then(() => decode(i));
+    queue = job.catch(() => {});
+    return job;
+  };
   return {
     async delays() {
-      const out: number[] = [];
-      for (let i = 0; i < count; i++) {
-        const { image } = await decoder.decode({ frameIndex: i });
-        out.push(frameDelay(image.duration));
-        image.close();
+      // Its own decoder: it goes through every frame, and playback may need them meanwhile.
+      const reader = await open();
+      try {
+        const out: number[] = [];
+        for (let i = 0; i < count; i++) {
+          const { image } = await reader.decode({ frameIndex: i });
+          out.push(frameDelay(image.duration));
+          image.close();
+        }
+        return out;
+      } finally {
+        reader.close();
       }
-      return out;
     },
     async make(i) {
-      const { image } = await decoder.decode({ frameIndex: i });
+      const image = await take(i);
       try {
         return { bitmap: await createImageBitmap(image, 0, 0, width, height), delay: frameDelay(image.duration) };
       } finally {
         image.close();
       }
     },
-    close: () => decoder.close(),
+    close() {
+      closed = true;
+      decoder.close();
+    },
   };
 }
 
@@ -300,11 +338,20 @@ export function loadAnimation(blob: Blob, src: string) {
   const session = useDoc.getState().session;
   const job = (async () => {
     if (!(await ImageDecoder.isTypeSupported(type))) return null;
-    const decoder = new ImageDecoder({ data: await blob.arrayBuffer(), type });
+    const open = async () => {
+      const decoder = new ImageDecoder({ data: await blob.arrayBuffer(), type });
+      try {
+        await decoder.tracks.ready;
+        await decoder.completed;
+        return decoder;
+      } catch (err) {
+        decoder.close();
+        throw err;
+      }
+    };
+    const decoder = await open();
     let anim: Animation | null = null;
     try {
-      await decoder.tracks.ready;
-      await decoder.completed;
       const track = decoder.tracks.selectedTrack;
       if (!track?.animated || track.frameCount < 2) return null;
       // The first frame gives the size.
@@ -317,7 +364,7 @@ export function loadAnimation(blob: Blob, src: string) {
         width,
         height,
         track.repetitionCount,
-        decoderSource(decoder, track.frameCount, width, height)
+        decoderSource(decoder, open, track.frameCount, width, height)
       );
       await anim.load(0);
       // Another image was opened meanwhile.
