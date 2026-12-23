@@ -796,5 +796,14 @@
   "Playback speed": "Kecepatan putar",
   "Plays once": "Sekali",
   "Save this frame as PNG": "Simpan bingkai ini sebagai PNG",
-  "This frame": "Bingkai ini"
+  "This frame": "Bingkai ini",
+  "Gallery preloading": "Pramuat galeri",
+  "Preload images in the gallery so switching to the next image is faster. This may use a lot of data and cache space; the actual result depends on the browser's caching policy.": "Pramuat gambar di galeri agar beralih ke gambar berikutnya lebih cepat. Ini mungkin menggunakan banyak data dan ruang cache; hasil sebenarnya bergantung pada kebijakan cache browser.",
+  "Off": "Nonaktif",
+  "Nearby": "Terdekat",
+  "All": "Semua",
+  "Preload images before and after": "Pramuat gambar sebelum dan sesudahnya",
+  "Preload all images?": "Pramuat semua gambar?",
+  "Every image on the page will be loaded in the background. This may use a lot of data and cache space. Using the Nearby mode is recommended.": "Setiap gambar di halaman akan dimuat di latar belakang. Ini mungkin menggunakan banyak data dan ruang cache. Disarankan untuk menggunakan mode “Terdekat”.",
+  "Preload all": "Pramuat semua"
 }

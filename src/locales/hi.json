@@ -796,5 +796,14 @@
   "Playback speed": "चलाने की गति",
   "Plays once": "एक बार",
   "Save this frame as PNG": "यह फ़्रेम PNG के रूप में सेव करें",
-  "This frame": "यह फ़्रेम"
+  "This frame": "यह फ़्रेम",
+  "Gallery preloading": "गैलरी प्रीलोडिंग",
+  "Preload images in the gallery so switching to the next image is faster. This may use a lot of data and cache space; the actual result depends on the browser's caching policy.": "गैलरी की इमेज को पहले से लोड करें ताकि अगली इमेज पर स्विच करना तेज़ हो। इसमें काफ़ी डेटा और कैश स्थान लग सकता है; वास्तविक परिणाम ब्राउज़र की कैशिंग नीति पर निर्भर करता है।",
+  "Off": "बंद",
+  "Nearby": "आस-पास",
+  "All": "सभी",
+  "Preload images before and after": "पहले और बाद की इमेज प्रीलोड करें",
+  "Preload all images?": "सभी इमेज प्रीलोड करें?",
+  "Every image on the page will be loaded in the background. This may use a lot of data and cache space. Using the Nearby mode is recommended.": "पेज की हर इमेज बैकग्राउंड में लोड की जाएगी। इसमें काफ़ी डेटा और कैश स्थान लग सकता है। “आस-पास” मोड का उपयोग करने की सलाह दी जाती है।",
+  "Preload all": "सभी इमेज प्रीलोड करें"
 }

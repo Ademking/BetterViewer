@@ -29,12 +29,13 @@ import { toast } from "@/components/ui/toast";
 import { ColorField } from "@/components/tools/ColorField";
 import { LabeledSlider } from "@/components/tools/StyleControls";
 import { ALT, MOD } from "@/components/tools/ToolButton";
+import { confirmAction } from "@/components/panels/ConfirmDialog";
 import { FAST_ZOOM } from "@/lib/viewport";
 import { cn } from "@/lib/utils";
 import { LANGUAGES, resolveLanguage, tk, useT } from "@/lib/i18n";
 import { LanguagePicker } from "@/components/tools/LanguagePicker";
 import { setToolbarItemShown, showAllToolbarItems, TOOLBAR_ITEMS } from "@/components/viewer/toolbarItems";
-import { type BoardBackground, type Settings, useSettings } from "@/state/settings";
+import { type BoardBackground, type GalleryPreloadMode, type Settings, useSettings } from "@/state/settings";
 import { useDoc } from "@/state/document";
 import { useUi } from "@/state/ui";
 
@@ -100,16 +101,22 @@ function AutoOpenToggle() {
 function Segments<K extends keyof Settings>({
   k,
   options,
+  onValueChange,
 }: {
   k: K;
   options: { value: string; label: string; icon?: React.ReactNode }[];
+  onValueChange?: (value: string) => void;
 }) {
   const value = useSettings((s) => s[k]) as string;
   const set = useSettings((s) => s.set);
   return (
     <SegmentGroup
       className="gap-0.5 rounded-lg bg-muted/60 p-0.5"
-      onValueChange={(d) => d.value && set(k, d.value as Settings[K])}
+      onValueChange={(d) => {
+        if (!d.value) return;
+        if (onValueChange) onValueChange(d.value);
+        else set(k, d.value as Settings[K]);
+      }}
       value={value}
     >
       {options.map((o) => (
@@ -329,6 +336,8 @@ export function SettingsPanel() {
   const defaultStrokeWidth = useSettings((s) => s.defaultStrokeWidth);
   const gridSize = useSettings((s) => s.gridSize);
   const snap = useSettings((s) => s.snapToGrid);
+  const galleryPreloadMode = useSettings((s) => s.galleryPreloadMode);
+  const galleryPreloadCount = useSettings((s) => s.galleryPreloadCount);
   const set = useSettings((s) => s.set);
   const reset = useSettings((s) => s.reset);
 
@@ -407,12 +416,54 @@ export function SettingsPanel() {
 
             <TabsContent className="divide-y" value="viewer">
               {isExtension && (
-                <Row
-                  description={t("Images you open in a tab (links, “Open image in new tab”, files) show up here instead of the browser's viewer.")}
-                  title={t("Open images automatically")}
-                >
-                  <AutoOpenToggle />
-                </Row>
+                <>
+                  <Row
+                    description={t("Images you open in a tab (links, “Open image in new tab”, files) show up here instead of the browser's viewer.")}
+                    title={t("Open images automatically")}
+                  >
+                    <AutoOpenToggle />
+                  </Row>
+                  <div>
+                    <Row
+                      description={t("Preload images in the gallery so switching to the next image is faster. This may use a lot of data and cache space; the actual result depends on the browser's caching policy.")}
+                      title={t("Gallery preloading")}
+                    >
+                      <Segments
+                        k="galleryPreloadMode"
+                        onValueChange={(value) => {
+                          if (value === "all") {
+                            confirmAction({
+                              title: t("Preload all images?"),
+                              description: t("Every image on the page will be loaded in the background. This may use a lot of data and cache space. Using the Nearby mode is recommended."),
+                              confirmLabel: t("Preload all"),
+                              destructive: true,
+                              onConfirm: () => set("galleryPreloadMode", "all"),
+                            });
+                            return;
+                          }
+                          set("galleryPreloadMode", value as GalleryPreloadMode);
+                        }}
+                        options={[
+                          { value: "off", label: t("Off") },
+                          { value: "nearby", label: t("Nearby") },
+                          { value: "all", label: t("All") },
+                        ]}
+                      />
+                    </Row>
+                    {galleryPreloadMode === "nearby" && (
+                      <div className="pb-3">
+                        <LabeledSlider
+                          label={t("Preload images before and after")}
+                          max={20}
+                          min={1}
+                          onChange={(v) => set("galleryPreloadCount", Math.round(v))}
+                          step={1}
+                          value={galleryPreloadCount}
+                        />
+                      </div>
+                    )}
+                  </div>
+                </>
               )}
               <Row description={t("Zoom used when an image is opened.")} title={t("Default zoom")}>
                 <Segments

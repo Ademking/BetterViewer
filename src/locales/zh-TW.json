@@ -812,5 +812,14 @@
   "Playback speed": "播放速度",
   "Plays once": "僅一次",
   "Save this frame as PNG": "將此影格儲存為 PNG",
-  "This frame": "此影格"
+  "This frame": "此影格",
+  "Gallery preloading": "圖庫預載",
+  "Preload images in the gallery so switching to the next image is faster. This may use a lot of data and cache space; the actual result depends on the browser's caching policy.": "預載圖庫中的圖片，讓切換到下一張圖片時更快速。這可能會消耗大量流量與快取空間，實際效果取決於瀏覽器的快取策略。",
+  "Off": "關閉",
+  "Nearby": "附近",
+  "All": "全部",
+  "Preload images before and after": "預載前後圖片",
+  "Preload all images?": "預載全部圖片？",
+  "Every image on the page will be loaded in the background. This may use a lot of data and cache space. Using the Nearby mode is recommended.": "頁面上的所有圖片都會在背景載入。這可能會消耗大量流量與快取空間，建議使用「附近」模式。",
+  "Preload all": "預載全部"
 }

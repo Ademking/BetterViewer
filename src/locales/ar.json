@@ -852,5 +852,14 @@
   "Playback speed": "سرعة التشغيل",
   "Plays once": "مرة واحدة",
   "Save this frame as PNG": "حفظ هذا الإطار بصيغة PNG",
-  "This frame": "هذا الإطار"
+  "This frame": "هذا الإطار",
+  "Gallery preloading": "التحميل المسبق للمعرض",
+  "Preload images in the gallery so switching to the next image is faster. This may use a lot of data and cache space; the actual result depends on the browser's caching policy.": "تحميل الصور في المعرض مسبقًا لجعل الانتقال إلى الصورة التالية أسرع. قد يستهلك هذا الكثير من البيانات ومساحة التخزين المؤقت؛ وتعتمد النتيجة الفعلية على سياسة التخزين المؤقت للمتصفح.",
+  "Off": "إيقاف",
+  "Nearby": "القريبة",
+  "All": "الكل",
+  "Preload images before and after": "تحميل الصور السابقة واللاحقة مسبقًا",
+  "Preload all images?": "تحميل كل الصور مسبقًا؟",
+  "Every image on the page will be loaded in the background. This may use a lot of data and cache space. Using the Nearby mode is recommended.": "سيتم تحميل كل صورة في الصفحة في الخلفية. قد يستهلك هذا الكثير من البيانات ومساحة التخزين المؤقت. يُنصح باستخدام وضع «القريبة».",
+  "Preload all": "تحميل الكل مسبقًا"
 }
