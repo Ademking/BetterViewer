@@ -60,11 +60,17 @@ export function GalleryRail() {
   const showToolbar = useSettings((s) => s.showToolbar);
   const listRef = useRef<HTMLDivElement>(null);
 
-  // Keep the current thumbnail in view.
+  // Keep the current thumbnail centered in the rail when possible.
   useEffect(() => {
-    listRef.current
-      ?.querySelector<HTMLElement>(`[data-index="${index}"]`)
-      ?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    const list = listRef.current;
+    const item = list?.querySelector<HTMLElement>(`[data-index="${index}"]`);
+    if (!list || !item) return;
+    const top =
+      list.scrollTop +
+      item.getBoundingClientRect().top -
+      list.getBoundingClientRect().top -
+      (list.clientHeight - item.offsetHeight) / 2;
+    list.scrollTo({ top, behavior: "smooth" });
   }, [index, railOpen]);
 
   if (!items.length) return null;

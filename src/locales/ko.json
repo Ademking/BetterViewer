@@ -812,5 +812,14 @@
   "Playback speed": "재생 속도",
   "Plays once": "한 번",
   "Save this frame as PNG": "이 프레임을 PNG로 저장",
-  "This frame": "이 프레임"
+  "This frame": "이 프레임",
+  "Gallery preloading": "갤러리 미리 불러오기",
+  "Preload images in the gallery so switching to the next image is faster. This may use a lot of data and cache space; the actual result depends on the browser's caching policy.": "다음 이미지로 더 빠르게 전환할 수 있도록 갤러리의 이미지를 미리 불러옵니다. 많은 데이터와 캐시 공간을 사용할 수 있으며, 실제 결과는 브라우저의 캐시 정책에 따라 달라집니다.",
+  "Off": "꺼짐",
+  "Nearby": "인접 이미지",
+  "All": "전체",
+  "Preload images before and after": "앞뒤 이미지 미리 불러오기",
+  "Preload all images?": "모든 이미지를 미리 불러올까요?",
+  "Every image on the page will be loaded in the background. This may use a lot of data and cache space. Using the Nearby mode is recommended.": "페이지의 모든 이미지를 백그라운드에서 불러옵니다. 많은 데이터와 캐시 공간을 사용할 수 있으므로 '인접 이미지' 모드를 사용하는 것이 좋습니다.",
+  "Preload all": "모두 미리 불러오기"
 }

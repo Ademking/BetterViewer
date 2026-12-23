@@ -796,5 +796,14 @@
   "Playback speed": "Tốc độ phát",
   "Plays once": "Một lần",
   "Save this frame as PNG": "Lưu khung hình này dưới dạng PNG",
-  "This frame": "Khung hình này"
+  "This frame": "Khung hình này",
+  "Gallery preloading": "Tải trước thư viện ảnh",
+  "Preload images in the gallery so switching to the next image is faster. This may use a lot of data and cache space; the actual result depends on the browser's caching policy.": "Tải trước hình ảnh trong thư viện để chuyển sang ảnh tiếp theo nhanh hơn. Việc này có thể tốn nhiều dữ liệu và dung lượng bộ nhớ đệm; kết quả thực tế tùy thuộc vào chính sách bộ nhớ đệm của trình duyệt.",
+  "Off": "Tắt",
+  "Nearby": "Lân cận",
+  "All": "Tất cả",
+  "Preload images before and after": "Tải trước ảnh liền trước và liền sau",
+  "Preload all images?": "Tải trước tất cả ảnh?",
+  "Every image on the page will be loaded in the background. This may use a lot of data and cache space. Using the Nearby mode is recommended.": "Mọi hình ảnh trên trang sẽ được tải ở chế độ nền. Việc này có thể tốn nhiều dữ liệu và dung lượng bộ nhớ đệm. Bạn nên sử dụng chế độ “Lân cận”.",
+  "Preload all": "Tải trước tất cả"
 }

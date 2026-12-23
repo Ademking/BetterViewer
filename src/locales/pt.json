@@ -820,5 +820,14 @@
   "Playback speed": "Velocidade de reprodução",
   "Plays once": "Uma vez",
   "Save this frame as PNG": "Salvar este quadro como PNG",
-  "This frame": "Este quadro"
+  "This frame": "Este quadro",
+  "Gallery preloading": "Pré-carregamento da galeria",
+  "Preload images in the gallery so switching to the next image is faster. This may use a lot of data and cache space; the actual result depends on the browser's caching policy.": "Pré-carregar as imagens da galeria para que a troca para a próxima imagem seja mais rápida. Isso pode usar muitos dados e espaço de cache; o resultado real depende da política de cache do navegador.",
+  "Off": "Desativado",
+  "Nearby": "Próximas",
+  "All": "Todas",
+  "Preload images before and after": "Pré-carregar imagens anteriores e posteriores",
+  "Preload all images?": "Pré-carregar todas as imagens?",
+  "Every image on the page will be loaded in the background. This may use a lot of data and cache space. Using the Nearby mode is recommended.": "Todas as imagens da página serão carregadas em segundo plano. Isso pode consumir muitos dados e espaço de cache. Recomenda-se usar o modo “Próximas”.",
+  "Preload all": "Pré-carregar todas"
 }

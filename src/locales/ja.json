@@ -812,5 +812,14 @@
   "Playback speed": "再生速度",
   "Plays once": "1 回",
   "Save this frame as PNG": "このフレームを PNG で保存",
-  "This frame": "このフレーム"
+  "This frame": "このフレーム",
+  "Gallery preloading": "ギャラリーの先読み",
+  "Preload images in the gallery so switching to the next image is faster. This may use a lot of data and cache space; the actual result depends on the browser's caching policy.": "ギャラリー内の画像を先読みし、次の画像への切り替えを高速化します。多くの通信量とキャッシュ容量を消費する場合があります。実際の動作はブラウザーのキャッシュポリシーに依存します。",
+  "Off": "オフ",
+  "Nearby": "前後の画像",
+  "All": "すべて",
+  "Preload images before and after": "前後の画像を先読み",
+  "Preload all images?": "すべての画像を先読みしますか？",
+  "Every image on the page will be loaded in the background. This may use a lot of data and cache space. Using the Nearby mode is recommended.": "ページ上のすべての画像がバックグラウンドで読み込まれます。多くの通信量とキャッシュ容量を消費する可能性があるため、「前後の画像」モードの使用をおすすめします。",
+  "Preload all": "すべて先読み"
 }
