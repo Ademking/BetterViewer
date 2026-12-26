@@ -93,7 +93,7 @@ export function LanguagePicker({ value, options, onChange, disabled }: LanguageP
         {/* Tall enough to show every language; scrolls only on short windows.
             As wide as the button: long names are cut short, never scrolled to. */}
         <ScrollArea
-          className="max-h-[min(28rem,calc(var(--available-height,28rem)-8px))] [&_[data-slot=scroll-area-content]]:min-w-0!"
+          className="h-auto [&>[data-slot=scroll-area-viewport]]:max-h-[min(28rem,calc(var(--available-height,28rem)-8px))] [&_[data-slot=scroll-area-content]]:min-w-0!"
           scrollFade
         >
           <div
