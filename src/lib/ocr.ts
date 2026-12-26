@@ -7,6 +7,7 @@ import { isExtension, vendorUrl } from "@/lib/platform";
 import { getSettings } from "@/state/settings";
 import { currentLanguage, t, tk } from "@/lib/i18n";
 
+// A new language also needs its data file in vite.config.ts (OCR_DATA).
 export const OCR_LANGUAGES: { value: string; label: string; hint?: string }[] = [
   { value: "eng", label: "English" },
   { value: "fra", label: "French", hint: "Français" },
@@ -101,11 +102,12 @@ async function getWorker(lang: string) {
     worker = await createWorker(lang, 1, {
       logger: onLog,
       // Extension pages can't load the worker / engine from a CDN: use the
-      // bundled copies (language data is still downloaded on first use).
+      // bundled copies, language data included.
       ...(isExtension
         ? {
             workerPath: vendorUrl("tesseract/worker.min.js"),
             corePath: vendorUrl("tesseract-core"),
+            langPath: vendorUrl("tesseract-lang"),
             workerBlobURL: false,
           }
         : {}),

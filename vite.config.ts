@@ -1,9 +1,88 @@
-import { readdirSync, readFileSync, rmSync } from "fs"
+import { createHash } from "crypto"
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "fs"
 import path from "path"
 import tailwindcss from "@tailwindcss/vite"
 import react from "@vitejs/plugin-react"
 import { defineConfig, type Plugin } from "vite"
 import pkg from "./package.json"
+
+/** Replace `from` in a library's code; fails the build if an update moved it. */
+function swap(code: string, from: string | RegExp, to: string) {
+  const out = code.replace(from, () => to)
+  if (out === code) throw new Error(`Remote code fallback not found (library updated?): ${from}`)
+  return out
+}
+
+/**
+ * Extension build only: the libraries' built-in CDN addresses are never used
+ * (we always pass our /vendor copies), but the Chrome Web Store rejects any
+ * package that contains them. Point them at /vendor too.
+ * scripts/build-extension.mjs checks that none is left.
+ */
+function noRemoteCode(): Plugin {
+  return {
+    name: "betterviewer-no-remote-code",
+    apply: "build",
+    transform(code, id) {
+      const file = id.split("?")[0].replaceAll("\\", "/")
+      if (file.endsWith("tesseract.js/src/worker/browser/defaultOptions.js"))
+        return `module.exports = { ...require("../../constants/defaultOptions"), workerPath: "/vendor/tesseract/worker.min.js" };`
+      // Without the blob: worker that runs importScripts() on any address.
+      if (file.endsWith("tesseract.js/src/worker/browser/spawnWorker.js"))
+        return "module.exports = ({ workerPath }) => new Worker(workerPath);"
+      if (file.endsWith("@huggingface/transformers/dist/transformers.web.js"))
+        return swap(
+          swap(code, /`https:\/\/cdn\.jsdelivr\.net\/npm\/onnxruntime-web@[^`]*`/, '"/vendor/ort/"'),
+          'wasmPathSuffix = ".asyncify"',
+          'wasmPathSuffix = ""'
+        )
+    },
+  }
+}
+
+/** Same for Tesseract's prebuilt worker, which is copied as is. */
+const localTesseractWorker = (code: string) =>
+  swap(
+    swap(code, /"https:\/\/cdn\.jsdelivr\.net\/npm\/tesseract\.js-core@v"\.concat\(\w+\.substring\(1\)\)/, '"/vendor/tesseract-core"'),
+    /"https:\/\/cdn\.jsdelivr\.net\/npm\/@tesseract\.js-data\/"\.concat\(\w+,\w+\?"\/4\.0\.0_best_int":"\/4\.0\.0"\)/,
+    '"/vendor/tesseract-lang"'
+  )
+
+/**
+ * OCR language data shipped with the extension: SHA-256 of each file.
+ * Keep in sync with OCR_LANGUAGES in src/lib/ocr.ts.
+ */
+const OCR_DATA: Record<string, string> = {
+  ara: "f4746c44b02342dd5b3d4f0198000f47d7c49f1a229e63e0f436c0592dcd9639",
+  chi_sim: "b8a23f10c7de500891eb458a8adc9cc58ab7f242f08b7d149f5e9aea4ad5db7c",
+  deu: "306c4280d0cbed46fbff727486bd43b92730181bae80f56941a091f363bdf28b",
+  eng: "45b4cb346724ac1774f1c36f42f182b887bcdb28ebe63e6fff90ac41f3fcff91",
+  fra: "d611139672b3752c7097e671e4a1d9209dfd37f2aeb081ef6487fba3351e9255",
+  ita: "f702fcfad297ce028ede3626d1467b67939f23ff23595f9badd54681cf25a4d3",
+  jpn: "2b63ebfbf1484de4a08ce53b29ef98a1c17658a93cbd38acb665d7d316d0be88",
+  por: "dacebc1386ddaaf8389f81094236cca0d690897cde693d48cbdaa881c86e2b4c",
+  rus: "f51f5edc992249ff9b70a227b22f242dfa47b2b1bbc7ae0ea74908640c101f6a",
+  spa: "40be52f97b5d4eb7460073dc1f94cd546b27150333c0bf854ed7e7132db6bceb",
+  tur: "384ba0dc28040451b7818d7d60e0a88df0d3003fa5a01d713a468779bc3d8c04",
+}
+
+/** One language file, downloaded at build time only, then kept in node_modules/.cache. */
+async function ocrData(lang: string) {
+  const dir = path.resolve(__dirname, "node_modules/.cache/ocr-data")
+  const file = path.join(dir, `${lang}.traineddata.gz`)
+  const valid = (data: Buffer) => createHash("sha256").update(data).digest("hex") === OCR_DATA[lang]
+  if (existsSync(file)) {
+    const cached = readFileSync(file)
+    if (valid(cached)) return cached
+  }
+  const res = await fetch(`https://cdn.jsdelivr.net/npm/@tesseract.js-data/${lang}@1.0.0/4.0.0_best_int/${lang}.traineddata.gz`)
+  if (!res.ok) throw new Error(`OCR data "${lang}": HTTP ${res.status}`)
+  const data = Buffer.from(await res.arrayBuffer())
+  if (!valid(data)) throw new Error(`OCR data "${lang}": wrong checksum`)
+  mkdirSync(dir, { recursive: true })
+  writeFileSync(file, data)
+  return data
+}
 
 /**
  * Extension build only: extension pages may not load code from a CDN, so
@@ -13,7 +92,6 @@ import pkg from "./package.json"
 function vendorAssets(): Plugin {
   const nm = (...p: string[]) => path.resolve(__dirname, "node_modules", ...p)
   const files: [string, string][] = [
-    ["vendor/tesseract/worker.min.js", nm("tesseract.js/dist/worker.min.js")],
     // SIMD and relaxed-SIMD engines only: every browser the extension
     // supports has SIMD, so the plain fallback would never load.
     ...readdirSync(nm("tesseract.js-core"))
@@ -27,8 +105,19 @@ function vendorAssets(): Plugin {
   return {
     name: "betterviewer-vendor-assets",
     apply: "build",
-    generateBundle() {
+    async generateBundle() {
       for (const [fileName, from] of files) this.emitFile({ type: "asset", fileName, source: readFileSync(from) })
+      this.emitFile({
+        type: "asset",
+        fileName: "vendor/tesseract/worker.min.js",
+        source: localTesseractWorker(readFileSync(nm("tesseract.js/dist/worker.min.js"), "utf8")),
+      })
+      await Promise.all(
+        Object.keys(OCR_DATA).map(async (lang) => {
+          const source = await ocrData(lang)
+          this.emitFile({ type: "asset", fileName: `vendor/tesseract-lang/${lang}.traineddata.gz`, source })
+        })
+      )
     },
   }
 }
@@ -115,8 +204,10 @@ export default defineConfig(({ mode }) => {
       tailwindcss(),
       socialMeta(extension || desktop),
       dropUnusedWasm(),
-      ...(extension ? [vendorAssets()] : []),
+      ...(extension ? [noRemoteCode(), vendorAssets()] : []),
     ],
+    // Workers are bundled separately and don't get the plugins above.
+    worker: { plugins: () => (extension ? [noRemoteCode()] : []) },
     define: {
       __APP_VERSION__: JSON.stringify(pkg.version),
     },

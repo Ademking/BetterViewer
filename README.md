@@ -210,10 +210,11 @@ Backspace removes it.
 
 Images are processed on your device: adjustments, OCR, background removal,
 QR scanning and EXIF reading never upload them. Only **Upload image**, **Open in
-Photopea** and **Search on TinEye** send an image to a third-party service, and
-only when you choose them. OCR language data, the background-removal model and
-web fonts are downloaded once, on first use. Exports never include the
-original's EXIF / GPS data.
+Photopea** and the reverse image searches send an image (or its address) to a
+third-party service, and only when you choose them. The background-removal model
+and web fonts are downloaded on first use, and so is OCR language data except in
+the extension, which includes it. Exports never include the
+original's EXIF / GPS data. Details: [privacy policy](PRIVACY.md).
 
 ### Build from source
 
@@ -308,6 +309,17 @@ none). For local development you can also set `VITE_IMGBB_API_KEY` in
 bundle, so don't ship a build with a private key.
 
 # Changelog
+
+## [3.3.1] - 2026-12-26
+
+- **Extension**: contains no address of remotely hosted code any more, as the
+  Chrome Web Store requires. OCR language data is included, so text recognition
+  works offline.
+- **Open images on click** (extension): optional, in Settings → Viewer (#108).
+- **Gallery preloading** (extension): optional, loads the nearby or all images
+  in the background; the current thumbnail stays centered (#113).
+- The language list in Settings scrolls (#112).
+- Added a [privacy policy](PRIVACY.md).
 
 ## [3.3.0] - 2026-10-26
 

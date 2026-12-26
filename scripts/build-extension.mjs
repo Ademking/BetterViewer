@@ -153,6 +153,20 @@ function zipDir(dir, zipPath) {
   writeFileSync(zipPath, Buffer.concat([...chunks, centralBuf, end]));
 }
 
+/* ------------------------------------------------------------------ remote code check */
+
+// The Chrome Web Store rejects packages that mention remotely hosted code,
+// even when it never runs.
+const REMOTE_CODE = /https?:\/\/(?:[^\s"'`]*(?:jsdelivr|unpkg|cdnjs|esm\.sh|skypack)|[^\s"'`]+\.(?:m?js|wasm)(?=["'`?]))[^\s"'`]*/g;
+const remote = [app, join(root, "extension")]
+  .flatMap(listFiles)
+  .filter((f) => /\.(?:m?js|html)$/.test(f))
+  .flatMap((f) => (readFileSync(f, "utf8").match(REMOTE_CODE) ?? []).map((url) => `  ${relative(root, f)}: ${url}`));
+if (remote.length) {
+  console.error(`Remotely hosted code in the extension:\n${remote.join("\n")}`);
+  process.exit(1);
+}
+
 /* ------------------------------------------------------------------ assemble */
 
 for (const [target, manifest] of Object.entries(targets)) {
