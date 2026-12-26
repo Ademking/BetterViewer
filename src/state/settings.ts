@@ -13,6 +13,8 @@ export type UploadProviderId = "imgbb" | "kappa";
 export type IncomingImageAction = "ask" | "layer" | "open";
 /** File type written by Save ({MOD} S). */
 export type SaveFormat = "png" | "jpeg" | "webp";
+/** Page gallery background loading: off, around the current image, or every image. */
+export type GalleryPreloadMode = "off" | "nearby" | "all";
 
 export interface Settings {
   // Appearance
@@ -39,6 +41,9 @@ export interface Settings {
   smoothAnimations: boolean;
   pixelatedZoom: boolean;
   autoDetectQr: boolean;
+  galleryPreloadMode: GalleryPreloadMode;
+  /** In "nearby" mode: how many images to preload on each side of the current one. */
+  galleryPreloadCount: number;
   // Editing
   defaultColor: string;
   defaultStrokeWidth: number;
@@ -78,6 +83,8 @@ export const DEFAULT_SETTINGS: Settings = {
   smoothAnimations: true,
   pixelatedZoom: true,
   autoDetectQr: true,
+  galleryPreloadMode: "off",
+  galleryPreloadCount: 2,
   defaultColor: "#ff453a",
   defaultStrokeWidth: 4,
   snapToGrid: false,

@@ -20,9 +20,11 @@ import { displayableBlob, downloadBlob } from "@/lib/image";
 import { fetchImage, nameFromUrl } from "@/lib/openUrl";
 import { createZip } from "@/lib/zip";
 import { isOverlay } from "@/lib/overlay";
+import { applyGalleryPreload, markLoaded, resetPreload } from "@/lib/galleryPreload";
 import { fileName, readImageFile } from "@/lib/desktop";
 import { isDesktop } from "@/lib/platform";
 import { useDoc } from "@/state/document";
+import { getSettings, useSettings } from "@/state/settings";
 import { t } from "@/lib/i18n";
 
 export interface GalleryItem {
@@ -130,6 +132,7 @@ async function load(i: number) {
     }
     const blob = await loadBlob(item.src);
     if (token !== loadToken) return;
+    markLoaded(item.src);
     const web = /^https?:/i.test(item.src);
     await openBlob(blob, nameFromUrl(item.src, blob.type), web ? { sourceUrl: item.src } : undefined);
   } catch (err) {
@@ -139,7 +142,12 @@ async function load(i: number) {
       description: (err as Error).message || t("The image couldn't be downloaded."),
     });
   } finally {
-    if (token === loadToken) useGallery.setState({ busy: false });
+    if (token === loadToken) {
+      useGallery.setState({ busy: false });
+      const { items } = useGallery.getState();
+      const { galleryPreloadMode, galleryPreloadCount } = getSettings();
+      applyGalleryPreload(items, i, galleryPreloadMode, galleryPreloadCount);
+    }
   }
 }
 
@@ -175,6 +183,14 @@ let started = false;
 export function startGallery() {
   if (!isGallery || started) return;
   started = true;
+  window.addEventListener("pagehide", resetPreload);
+  useSettings.subscribe((s, prev) => {
+    if (s.galleryPreloadMode === prev.galleryPreloadMode && s.galleryPreloadCount === prev.galleryPreloadCount) return;
+    const { items, index } = useGallery.getState();
+    if (!items.length || index < 0) return;
+    // Changing the count keeps finished work; changing the mode starts over.
+    applyGalleryPreload(items, index, s.galleryPreloadMode, s.galleryPreloadCount, s.galleryPreloadMode !== prev.galleryPreloadMode);
+  });
   window.addEventListener(
     "message",
     (e: MessageEvent<{ type?: string; id?: number; blob?: Blob; error?: string; items?: GalleryItem[]; index?: number; page?: GalleryStore["page"] }>) => {
@@ -188,6 +204,7 @@ export function startGallery() {
         else request.reject(new Error(data.error || t("The page couldn't read the image.")));
       } else if (data?.type === "betterviewer:gallery" && Array.isArray(data.items)) {
         const items = data.items.filter((it) => typeof it?.src === "string");
+        resetPreload();
         useGallery.setState({ items, index: -1, page: data.page ?? null });
         if (!items.length) {
           toast.info({ title: t("No images found"), description: t("This page has no pictures BetterViewer can open.") });
