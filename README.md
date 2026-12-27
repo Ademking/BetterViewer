@@ -310,6 +310,11 @@ bundle, so don't ship a build with a private key.
 
 # Changelog
 
+## [3.3.2] - 2026-12-27
+
+- **Firefox before 157** (ESR 140 and 153 included): animated GIF, WebP and
+  PNG images play instead of staying on their first frame (#109, #111).
+
 ## [3.3.1] - 2026-12-26
 
 - **Extension**: contains no address of remotely hosted code any more, as the
